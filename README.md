@@ -15,6 +15,7 @@ snapshot that quietly rots.
 | Distinct source URLs | **181** |
 | Snapshot | **2026-08-24** |
 | Licence | **CC-BY-4.0** |
+| Hugging Face mirror | [JasonSG8848/china-ai-model-index](https://huggingface.co/datasets/JasonSG8848/china-ai-model-index) |
 
 ## Files
 
