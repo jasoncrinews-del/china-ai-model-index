@@ -1,0 +1,35 @@
+name: Refresh dataset
+
+# 每天拉一次上游快照。这个仓库的价值在于「是活的镜像」而不是「某天的快照」——
+# 没有这条 workflow，它三个月后就和其他过期汇总表没有区别。
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # refresh.py 只用标准库，且会在上游半渲染时中止而不是提交坏快照
+      - run: python3 scripts/refresh.py
+
+      - name: Commit if the snapshot moved
+        run: |
+          if git diff --quiet -- data/; then
+            echo "no change"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "data: refresh snapshot $(date -u +%F)"
+          git push
